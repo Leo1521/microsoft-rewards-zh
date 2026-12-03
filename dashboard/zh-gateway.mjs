@@ -236,7 +236,8 @@ async function handleZhApi(req, res, url) {
 
 function proxyToDashboard(req, res) {
   const headers = { ...req.headers };
-  delete headers.host;
+  // Preserve client Host header so upstream rewards-dashboard's same-origin
+  // CSRF check (new URL(origin).host === req.headers.host) succeeds on POST/PUT/DELETE.
   delete headers.authorization; // Auth already verified by gateway.
   const upstreamReq = http.request(
     {

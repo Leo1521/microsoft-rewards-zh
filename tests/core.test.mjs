@@ -161,3 +161,14 @@ test("parser-wrapper parses V4-china Chinese logs cleanly via mocked upstream", 
   assert.equal(accEnd.gained, 180);
   assert.equal(accEnd.newPoints, 12180);
 });
+
+test("zh-gateway preserves client Host header when proxying to upstream dashboard", () => {
+  const gatewaySrc = fs.readFileSync(path.resolve("dashboard/zh-gateway.mjs"), "utf8");
+  const fnMatch = /function proxyToDashboard\(req, res\)\s*\{[\s\S]*?\n\}/.exec(gatewaySrc);
+  assert.ok(fnMatch, "proxyToDashboard function must exist");
+  assert.equal(
+    /delete\s+headers\.host\b/.test(fnMatch[0]),
+    false,
+    "proxyToDashboard must not delete Host header or upstream same-origin CSRF checks will fail",
+  );
+});
