@@ -567,3 +567,6 @@ Wait for the schedule to finish saving.	请等待定时任务保存完成。
 Discard unsaved schedule changes and switch server?	放弃未保存的定时任务更改并切换服务器？
 Wait for the configuration change to finish saving.	请等待配置更改保存完成。
 Discard unsaved configuration changes and switch server?	放弃未保存的配置更改并切换服务器？
+Cross-origin requests are not allowed.	不允许跨源请求。
+Config writes are disabled. Set API_ALLOW_CONFIG_WRITE=true to enable.	未开启配置写入，请设置 API_ALLOW_CONFIG_WRITE=true 后重启。
+Schedule writes are disabled. Set API_ALLOW_SCHEDULE_WRITE=true to enable.	未开启定时任务写入，请设置 API_ALLOW_SCHEDULE_WRITE=true 后重启。

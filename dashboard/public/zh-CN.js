@@ -5,7 +5,113 @@
   const normalize = text => text.replace(/\s+/g, ' ').trim();
   const raw = document.currentScript?.dataset.dictionary || '/zh-CN.tsv';
   const exact = text => dictionary.get(normalize(text));
+  const configKeyLabels = {
+    headless: 'Headless browser',
+    continueOnBotWarning: 'Continue on bot warning',
+    contintueOnBotWarning: 'Continue on bot warning (legacy spelling)',
+    errorDiagnostics: 'Error diagnostics',
+    ensureStreakProtection: 'Ensure streak protection',
+    autoClaimPunchcardRewards: 'Auto-claim punchcard rewards',
+    skipNonPointTasks: 'Skip non-point tasks',
+    searchOnBingLocalQueries: 'Local queries for ExploreOnBing',
+    'workers.doDailySet': 'Daily set',
+    'workers.doClaimBonusPoints': 'Claim bonus points',
+    'workers.doMorePromotions': 'More activities',
+    'workers.doPunchCards': 'Punch cards',
+    'workers.doAppPromotions': 'App promotions',
+    'workers.doDesktopSearch': 'Desktop search',
+    'workers.doMobileSearch': 'Mobile search',
+    'workers.doBonusSearches': 'Bonus searches',
+    'workers.doDailyCheckIn': 'Daily check-in',
+    'workers.doReadToEarn': 'Read to earn',
+    'workers.doActivateSearchPerk': 'Activate search perk',
+    'workers.doVisualSearch': 'Visual search',
+    'activities.urlReward': 'URL reward',
+    'activities.searchOnBing': 'ExploreOnBing',
+    'searchSettings.scrollRandomResults': 'Scroll random results',
+    'searchSettings.clickRandomResults': 'Click random results',
+    'searchSettings.runOnZeroPoints': 'Run on zero points',
+    'searchSettings.useAccountLocale': 'Use account locale',
+    'searchSettings.parallelSearching': 'Parallel searching',
+    'searchSettings.clusterSearch': 'Cluster search',
+    'experimental.apiSearch': 'API search',
+    'experimental.apiSearchOnBing': 'API ExploreOnBing',
+    'experimental.blockMedia': 'Block media',
+    'experimental.edgeBrowsing': 'Edge browsing',
+    'experimental.browserSearchApiReport': 'Browser search API report',
+    debugLogs: 'Debug logs',
+    'consoleLogFilter.enabled': 'Console log filter',
+    'proxy.queryEngine': 'Proxy query engine requests',
+    'proxy.ignoreCertificateErrors': 'Ignore certificate errors',
+    'webhook.discord.enabled': 'Discord webhook',
+    'webhook.telegram.enabled': 'Telegram webhook',
+    'webhook.ntfy.enabled': 'ntfy webhook',
+    'webhook.webhookLogFilter.enabled': 'Webhook log filter',
+    sessionPath: 'Session path',
+    rewardsMode: 'Rewards mode',
+    clusters: 'Clusters',
+    globalTimeout: 'Global timeout',
+    accountDelay: 'Delay before next account',
+    taskDelay: 'Delay between tasks',
+    'searchSettings.maxBonusSearches': 'Max bonus searches',
+    'searchSettings.maxSearchOnBingAttempts': 'Max Explore on Bing attempts',
+    'searchSettings.searchResultVisitTime': 'Search result visit time',
+    'searchSettings.searchDelay': 'Delay between searches',
+    'searchSettings.readDelay': 'Delay for reading',
+    'searchSettings.queryEngines': 'Query sources',
+    'consoleLogFilter.mode': 'Console filter mode',
+    'consoleLogFilter.levels': 'Console filter levels',
+    'consoleLogFilter.keywords': 'Console filter keywords',
+    'consoleLogFilter.regexPatterns': 'Console filter regex patterns',
+    'webhook.discord.url': 'Discord webhook URL',
+    'webhook.telegram.botToken': 'Telegram bot token',
+    'webhook.telegram.chatId': 'Telegram chat ID',
+    'webhook.ntfy.url': 'ntfy server URL',
+    'webhook.ntfy.topic': 'ntfy topic',
+    'webhook.ntfy.token': 'ntfy auth token',
+    'webhook.ntfy.title': 'ntfy notification title',
+    'webhook.ntfy.tags': 'ntfy tags',
+    'webhook.ntfy.priority': 'ntfy priority',
+    'webhook.webhookLogFilter.mode': 'Webhook filter mode',
+    'webhook.webhookLogFilter.levels': 'Webhook filter levels',
+    'webhook.webhookLogFilter.keywords': 'Webhook filter keywords',
+    'webhook.webhookLogFilter.regexPatterns': 'Webhook filter regex patterns',
+  };
+  const translateConfigKey = key => {
+    const direct = configKeyLabels[key];
+    if (direct) return exact(direct) || direct;
+    const sub = /^(.+)\.(min|max)$/.exec(key);
+    if (sub && configKeyLabels[sub[1]]) {
+      const base = exact(configKeyLabels[sub[1]]) || configKeyLabels[sub[1]];
+      return `${base}（${sub[2] === 'min' ? '最短' : '最长'}）`;
+    }
+    return key;
+  };
+  const translateConfigValue = val => {
+    if (val === 'true') return '开启';
+    if (val === 'false') return '关闭';
+    const items = /^(\d+) items?$/.exec(val);
+    if (items) return `${items[1]} 项`;
+    return exact(val) || val;
+  };
+  const actionLabels = {
+    start: '开始运行',
+    run: '开始运行',
+    stop: '停止运行',
+    restart: '重新运行',
+    cancel: '取消运行',
+  };
   const rules = [
+    [/^Saved: recommended webhook filter\. Applies on the next run\.$/, '已保存：推荐的 Webhook 过滤规则，下次运行时生效。'],
+    [/^Saved: (\d+) fields?\. Applies on the next run\.$/, '已保存 $1 项配置更改，下次运行时生效。'],
+    [/^Saved: (.+?) → (.+?)\. Applies on the next run\.$/, (_, k, v) => `已保存：${translateConfigKey(k)} → ${translateConfigValue(v)}，下次运行时生效。`],
+    [/^Saved: (.+?)\. Applies on the next run\.$/, '已保存：$1，下次运行时生效。'],
+    [/^Synced (\d+) fields?\. Applies on the next run\.$/, '已同步 $1 个配置字段，下次运行时生效。'],
+    [/^Schedule armed \((.+)\)\.$/, (_, t) => `定时任务已启用（${translate(t)}）。`],
+    [/^Schedule disabled \((.+)\)\.$/, (_, t) => `定时任务已停用（${translate(t)}）。`],
+    [/^Buffer filled to ([\d,]+) lines\.$/, '日志缓存已加载至 $1 行。'],
+    [/^([a-zA-Z0-9_-]+) sent\.$/, (_, a) => `已发送「${actionLabels[a.toLowerCase()] || a}」指令。`],
+    [/^Not valid JSON: (.+)$/, 'JSON 格式无效：$1'],
     [/^(\d[\d,]*) lines buffered$/, '$1 条日志已缓存'],
     [/^(\d[\d,]*) of (\d[\d,]*) done$/, '已完成 $1 / $2 项'],
     [/^(\d+) need(?:s)? attention$/, '$1 项需要处理'],
@@ -89,6 +195,13 @@
     ['No error captures — nothing has gone wrong badly enough to be worth a screenshot. Captures need', '暂无错误快照。需要在脚本配置中启用'],
     ['enabled in the bot’s config.', '才能保存快照。'],
     ['Enable viewing of sensitive secrets. Requires', '允许查看敏感密钥，需要启用'],
+    ['Config writes are disabled on the control API. Set', '控制 API 未开启配置写入。请在脚本容器环境变量中设置'],
+    ['in the bot’s environment and restart it.', '并重启容器。'],
+    ['The control API refused to reveal secrets. Set', '控制 API 拒绝显示密钥。请设置'],
+    [') on it to enable this.', '）以启用此功能。'],
+    ['(and an', '（以及'],
+    ['That change would write', '此更改会将'],
+    ['on the control API and tick “Reveal secrets” first.', '（控制 API 设置）并先勾选“显示密钥”。'],
     ['on the control API.', '（控制 API 设置）。'],
     ['over a real secret. Enable', '覆盖真实密钥。请启用'],
     ['(authenticated)', '（已认证）'], ['(estimated)', '（估算）'],

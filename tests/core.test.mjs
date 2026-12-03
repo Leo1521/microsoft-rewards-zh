@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import vm from "node:vm";
 import { createRequire } from "node:module";
 import { EncryptedVault } from "../shared/vault.mjs";
 import { AccountStore } from "../script/zh-account-store.mjs";
@@ -170,5 +171,73 @@ test("zh-gateway preserves client Host header when proxying to upstream dashboar
     /delete\s+headers\.host\b/.test(fnMatch[0]),
     false,
     "proxyToDashboard must not delete Host header or upstream same-origin CSRF checks will fail",
+  );
+});
+
+test("zh-CN.js translates dynamic config, schedule, and error toasts", async () => {
+  const jsSrc = fs.readFileSync(path.resolve("dashboard/public/zh-CN.js"), "utf8");
+  const tsvText = fs.readFileSync(path.resolve("dashboard/public/zh-CN.tsv"), "utf8");
+
+  const win = {
+    confirm: () => true,
+    alert: () => {},
+  };
+  const sandbox = {
+    window: win,
+    document: {
+      readyState: "complete",
+      currentScript: { dataset: { dictionary: "/zh-CN.tsv" } },
+      documentElement: { lang: "en" },
+      title: "",
+      body: { nodeType: 1, tagName: "BODY", closest: () => null, hasAttribute: () => false, childNodes: [] },
+      addEventListener: () => {},
+    },
+    Node: { TEXT_NODE: 3, ELEMENT_NODE: 1 },
+    MutationObserver: class {
+      observe() {}
+    },
+    requestAnimationFrame: (fn) => fn(),
+    fetch: async () => ({ ok: true, text: async () => tsvText }),
+    console,
+  };
+  vm.runInNewContext(jsSrc, sandbox);
+  await new Promise((r) => setTimeout(r, 10));
+
+  const { translate } = win.rewardsZh;
+  assert.equal(
+    translate("Saved: autoClaimPunchcardRewards → false. Applies on the next run."),
+    "已保存：自动领取打卡奖励 → 关闭，下次运行时生效。",
+  );
+  assert.equal(
+    translate("Saved: headless → true. Applies on the next run."),
+    "已保存：无头浏览器 → 开启，下次运行时生效。",
+  );
+  assert.equal(
+    translate("Saved: searchSettings.searchDelay.min → 6min. Applies on the next run."),
+    "已保存：搜索间隔（最短） → 6min，下次运行时生效。",
+  );
+  assert.equal(
+    translate("Saved: searchSettings.queryEngines → 2 items. Applies on the next run."),
+    "已保存：搜索词来源 → 2 项，下次运行时生效。",
+  );
+  assert.equal(
+    translate("Saved: 3 fields. Applies on the next run."),
+    "已保存 3 项配置更改，下次运行时生效。",
+  );
+  assert.equal(
+    translate("Synced 2 fields. Applies on the next run."),
+    "已同步 2 个配置字段，下次运行时生效。",
+  );
+  assert.equal(
+    translate("Schedule armed (This dashboard)."),
+    "定时任务已启用（由面板调度）。",
+  );
+  assert.equal(
+    translate("Buffer filled to 1,200 lines."),
+    "日志缓存已加载至 1,200 行。",
+  );
+  assert.equal(
+    translate("Cross-origin requests are not allowed."),
+    "不允许跨源请求。",
   );
 });
