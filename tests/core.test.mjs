@@ -240,4 +240,16 @@ test("zh-CN.js translates dynamic config, schedule, and error toasts", async () 
     translate("Cross-origin requests are not allowed."),
     "不允许跨源请求。",
   );
+  assert.equal(
+    translate("Daily at 1:00 AM and 1:00 PM"),
+    "每天 01:00 和 13:00",
+  );
+  assert.equal(
+    translate("Weekdays at 8:00 AM"),
+    "工作日 08:00",
+  );
+  assert.equal(
+    translate("Mon, Wed, Fri at 9:00 AM, 1:00 PM, and 9:00 PM"),
+    "周一、周三、周五 09:00、13:00 和 21:00",
+  );
 });

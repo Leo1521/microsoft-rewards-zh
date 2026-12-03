@@ -94,6 +94,18 @@
     if (items) return `${items[1]} 项`;
     return exact(val) || val;
   };
+  const dayNamesZh = { Sun: '周日', Mon: '周一', Tue: '周二', Wed: '周三', Thu: '周四', Fri: '周五', Sat: '周六' };
+  const formatCronTimes = text => text
+    .replace(/\b(\d{1,2}):(\d{2})\s*(AM|PM)\b/g, (_, h, m, p) => `${String((Number(h) % 12) + (p === 'PM' ? 12 : 0)).padStart(2, '0')}:${m}`)
+    .replace(/,\s+and\s+/g, ' 和 ')
+    .replace(/\s+and\s+/g, ' 和 ')
+    .replace(/,\s+/g, '、');
+  const formatCronDays = text => text
+    .replace(/^Weekdays$/i, '工作日')
+    .replace(/^Weekends$/i, '周末')
+    .replace(/^Every (\d+) day\(s\) of the week$/i, '每周每隔 $1 天')
+    .replace(/\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\b/g, d => dayNamesZh[d] || d)
+    .replace(/,\s+/g, '、');
   const actionLabels = {
     start: '开始运行',
     run: '开始运行',
@@ -156,8 +168,9 @@
     [/^Failed: (.+)$/, '失败：$1'],
     [/^Every (\d+) minutes?$/i, '每 $1 分钟'],
     [/^Every (\d+) hours?$/i, '每 $1 小时'],
-    [/^Every day at (.+)$/i, '每天 $1'],
-    [/^Daily at (.+)$/i, '每天 $1'],
+    [/^Every day at (.+)$/i, (_, t) => `每天 ${formatCronTimes(t)}`],
+    [/^Daily at (.+)$/i, (_, t) => `每天 ${formatCronTimes(t)}`],
+    [/^(Weekdays|Weekends|Every \d+ day\(s\) of the week|(?:Sun|Mon|Tue|Wed|Thu|Fri|Sat)(?:,\s*(?:Sun|Mon|Tue|Wed|Thu|Fri|Sat))*) at (.+)$/, (_, d, t) => `${formatCronDays(d)} ${formatCronTimes(t)}`],
     [/^At (\d\d:\d\d)(.*)$/, '在 $1$2'],
     [/^Show items$/, '显示子项'], [/^Hide items$/, '隐藏子项'],
     [/^Clear (mobile|desktop|both) sessions?$/i, (_, p) => `清除${p.toLowerCase() === 'mobile' ? '移动端' : p.toLowerCase() === 'desktop' ? '桌面端' : '两端'}登录会话`],
@@ -270,7 +283,12 @@
   function scan(root) {
     if (root.nodeType === Node.TEXT_NODE) {
       if (!root.parentElement?.closest(skip)) {
-        const value = translate(root.nodeValue);
+        let value = root.nodeValue;
+        // Upstream util.js fmtRelative() returns "just now" for future nextRunAt timestamps.
+        if (root.parentElement?.id === 'schedNext') {
+          value = value.replace(/\s*(?:\(just now\)|（刚刚）)\s*$/, '');
+        }
+        value = translate(value);
         if (value !== root.nodeValue) root.nodeValue = value;
       }
       return;
