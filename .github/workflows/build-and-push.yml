@@ -1,0 +1,188 @@
+name: Build & Sync Upstream Images
+
+on:
+  push:
+    branches: ["main"]
+  schedule:
+    # 每天 UTC 20:00（北京时间次日 04:00）自动检测上游更新
+    - cron: "0 20 * * *"
+  workflow_dispatch:
+    inputs:
+      force_rebuild:
+        description: "强制重建全部两个镜像"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io
+  SCRIPT_UPSTREAM_REPO: chiihero/Microsoft-Rewards-Script
+  SCRIPT_UPSTREAM_BRANCH: V4-china
+  DASH_UPSTREAM_REPO: mgrimace/rewards-dashboard
+  DASH_UPSTREAM_BRANCH: main
+
+jobs:
+  test:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Run unit tests
+        run: node --test tests/*.test.mjs
+
+  detect:
+    name: Detect Upstream & Local Changes
+    needs: test
+    runs-on: ubuntu-latest
+    outputs:
+      build_script: ${{ steps.check.outputs.build_script }}
+      build_dashboard: ${{ steps.check.outputs.build_dashboard }}
+      script_sha: ${{ steps.check.outputs.script_sha }}
+      script_short: ${{ steps.check.outputs.script_short }}
+      dash_ref: ${{ steps.check.outputs.dash_ref }}
+      dash_sha: ${{ steps.check.outputs.dash_sha }}
+      dash_short: ${{ steps.check.outputs.dash_short }}
+      repo_lower: ${{ steps.check.outputs.repo_lower }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check upstream commits and existing image labels
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FORCE: ${{ inputs.force_rebuild == true }}
+        run: |
+          set -euo pipefail
+          REPO_LOWER="$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')"
+          echo "repo_lower=${REPO_LOWER}" >> "$GITHUB_OUTPUT"
+
+          SCRIPT_SHA="$(gh api "repos/${SCRIPT_UPSTREAM_REPO}/commits/${SCRIPT_UPSTREAM_BRANCH}" --jq '.sha')"
+          DASH_SHA="$(gh api "repos/${DASH_UPSTREAM_REPO}/commits/${DASH_UPSTREAM_BRANCH}" --jq '.sha')"
+          DASH_TAG="$(gh api "repos/${DASH_UPSTREAM_REPO}/releases/latest" --jq '.tag_name' 2>/dev/null || echo "main")"
+
+          echo "script_sha=${SCRIPT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "script_short=${SCRIPT_SHA:0:7}" >> "$GITHUB_OUTPUT"
+          echo "dash_sha=${DASH_SHA}" >> "$GITHUB_OUTPUT"
+          echo "dash_short=${DASH_SHA:0:7}" >> "$GITHUB_OUTPUT"
+          echo "dash_ref=${DASH_TAG}" >> "$GITHUB_OUTPUT"
+
+          SCRIPT_IMG="${REGISTRY}/${REPO_LOWER}-script:latest"
+          DASH_IMG="${REGISTRY}/${REPO_LOWER}-dashboard:latest"
+
+          # Helper: check whether GHCR already has a tag matching the upstream short SHA
+          has_tag() {
+            docker manifest inspect "$1" >/dev/null 2>&1
+          }
+
+          BUILD_SCRIPT="false"
+          BUILD_DASH="false"
+
+          if [ "${FORCE}" = "true" ]; then
+            BUILD_SCRIPT="true"
+            BUILD_DASH="true"
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            CHANGED="$(git diff --name-only HEAD~1 HEAD 2>/dev/null || echo "ALL")"
+            echo "Changed files: ${CHANGED}"
+            if echo "${CHANGED}" | grep -qE '^(ALL|script/|shared/|\.github/)'; then
+              BUILD_SCRIPT="true"
+            fi
+            if echo "${CHANGED}" | grep -qE '^(ALL|dashboard/|shared/|\.github/)'; then
+              BUILD_DASH="true"
+            fi
+          fi
+
+          # Also rebuild whenever upstream has a newer commit than published tag
+          if ! has_tag "${REGISTRY}/${REPO_LOWER}-script:up-${SCRIPT_SHA:0:7}"; then
+            BUILD_SCRIPT="true"
+          fi
+          if ! has_tag "${REGISTRY}/${REPO_LOWER}-dashboard:up-${DASH_SHA:0:7}"; then
+            BUILD_DASH="true"
+          fi
+
+          echo "build_script=${BUILD_SCRIPT}" >> "$GITHUB_OUTPUT"
+          echo "build_dashboard=${BUILD_DASH}" >> "$GITHUB_OUTPUT"
+          echo "Plan -> script=${BUILD_SCRIPT} (${SCRIPT_SHA:0:7}), dashboard=${BUILD_DASH} (${DASH_TAG} / ${DASH_SHA:0:7})"
+
+  build-script:
+    name: Build Script Image (V4-china + Vault)
+    needs: detect
+    if: needs.detect.outputs.build_script == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push script image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: script/Dockerfile
+          push: true
+          platforms: linux/amd64,linux/arm64
+          build-args: |
+            UPSTREAM_REPO=https://github.com/${{ env.SCRIPT_UPSTREAM_REPO }}.git
+            UPSTREAM_BRANCH=${{ env.SCRIPT_UPSTREAM_BRANCH }}
+            UPSTREAM_REF=${{ needs.detect.outputs.script_sha }}
+          tags: |
+            ${{ env.REGISTRY }}/${{ needs.detect.outputs.repo_lower }}-script:latest
+            ${{ env.REGISTRY }}/${{ needs.detect.outputs.repo_lower }}-script:up-${{ needs.detect.outputs.script_short }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.description=Microsoft Rewards V4-china script with encrypted WebUI account vault
+          cache-from: type=gha,scope=script
+          cache-to: type=gha,scope=script,mode=max
+
+  build-dashboard:
+    name: Build Dashboard Image (zh-CN + WeCom)
+    needs: detect
+    if: needs.detect.outputs.build_dashboard == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push dashboard image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: dashboard/Dockerfile
+          push: true
+          platforms: linux/amd64,linux/arm64
+          build-args: |
+            UPSTREAM_REPO=https://github.com/${{ env.DASH_UPSTREAM_REPO }}.git
+            UPSTREAM_REF=${{ needs.detect.outputs.dash_sha }}
+          tags: |
+            ${{ env.REGISTRY }}/${{ needs.detect.outputs.repo_lower }}-dashboard:latest
+            ${{ env.REGISTRY }}/${{ needs.detect.outputs.repo_lower }}-dashboard:up-${{ needs.detect.outputs.dash_short }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.description=Chinese Rewards Dashboard with visual Account/WeCom settings
+          cache-from: type=gha,scope=dashboard
+          cache-to: type=gha,scope=dashboard,mode=max

@@ -1,0 +1,163 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { createRequire } from "node:module";
+import { EncryptedVault } from "../shared/vault.mjs";
+import { AccountStore } from "../script/zh-account-store.mjs";
+import { WeComStore } from "../dashboard/zh-wecom-store.mjs";
+
+const require = createRequire(import.meta.url);
+
+function tmpDir() {
+  return fs.mkdtempSync(path.join(os.tmpdir(), "rewards-zh-test-"));
+}
+
+test("EncryptedVault encrypts at rest and round-trips JSON", () => {
+  const dir = tmpDir();
+  const vault = new EncryptedVault({ dataDir: dir, filename: ".test.vault" });
+  vault.write({ secret: "super-secret-password", count: 42 });
+
+  const rawOnDisk = fs.readFileSync(path.join(dir, ".test.vault"), "utf8");
+  assert.equal(rawOnDisk.includes("super-secret-password"), false, "Plaintext secret must never appear on disk");
+
+  const loaded = vault.read(null);
+  assert.deepEqual(loaded, { secret: "super-secret-password", count: 42 });
+});
+
+test("AccountStore merges env and vault accounts without leaking secrets", () => {
+  const dir = tmpDir();
+  const baseEnv = {
+    ACCOUNT_1_EMAIL: "env1@outlook.com",
+    ACCOUNT_1_PASSWORD: "env-password",
+    ACCOUNT_1_GEO_LOCALE: "CN",
+    ACCOUNT_1_LANG_CODE: "zh-CN",
+  };
+  const store = new AccountStore({ configDir: dir });
+
+  const created = store.add(
+    {
+      email: "web2@outlook.com",
+      password: "web-secret-password",
+      totpSecret: "JBSWY3DPEHPK3PXP",
+      geoLocale: "cn",
+      langCode: "zh-CN",
+    },
+    baseEnv,
+  );
+
+  assert.equal(created.index, 2, "Vault account should take next free slot after env ACCOUNT_1");
+  assert.equal(created.source, "vault");
+  assert.equal(created.hasPassword, true);
+  assert.equal(created.hasTotp, true);
+  assert.equal("password" in created, false, "Sanitized response must not include password");
+  assert.equal("totpSecret" in created, false, "Sanitized response must not include totpSecret");
+
+  const merged = store.buildMergedEnv(baseEnv);
+  assert.equal(merged.ACCOUNT_1_EMAIL, "env1@outlook.com");
+  assert.equal(merged.ACCOUNT_2_EMAIL, "web2@outlook.com");
+  assert.equal(merged.ACCOUNT_2_PASSWORD, "web-secret-password");
+  assert.equal(merged.ACCOUNT_2_TOTP_SECRET, "JBSWY3DPEHPK3PXP");
+
+  // Updating without password preserves existing encrypted password
+  const updated = store.update(created.id, { geoLocale: "US" }, baseEnv);
+  assert.equal(updated.geoLocale, "US");
+  assert.equal(updated.hasPassword, true);
+  assert.equal(store.buildMergedEnv(baseEnv).ACCOUNT_2_PASSWORD, "web-secret-password");
+
+  // Clearing password switches to passwordless
+  const passwordless = store.update(created.id, { clearPassword: true }, baseEnv);
+  assert.equal(passwordless.hasPassword, false);
+  assert.equal(store.buildMergedEnv(baseEnv).ACCOUNT_2_PASSWORD, undefined);
+
+  // Env-managed accounts cannot be deleted via WebUI
+  assert.throws(() => store.remove("env-1"), /环境变量托管/);
+  assert.equal(store.remove(created.id), true);
+  assert.equal(store.list(baseEnv).length, 1);
+});
+
+test("WeComStore hides corpSecret in public view and keeps secret when updating other fields", () => {
+  const dir = tmpDir();
+  const store = new WeComStore({ dataDir: dir, env: {} });
+
+  assert.equal(store.getPublic().enabled, false);
+  assert.throws(() => store.save({ enabled: true, corpId: "ww123" }), /必须填写/);
+
+  const saved = store.save({
+    enabled: true,
+    corpId: "ww123456",
+    corpSecret: "my-wecom-secret",
+    agentId: "1000002",
+    toUser: "@all",
+    apiBase: "https://qyapi.weixin.qq.com/",
+  });
+
+  assert.equal(saved.enabled, true);
+  assert.equal(saved.hasCorpSecret, true);
+  assert.equal("corpSecret" in saved, false, "Public WeCom view must never echo corpSecret");
+  assert.equal(saved.apiBase, "https://qyapi.weixin.qq.com");
+
+  // Updating toUser without re-entering corpSecret preserves stored secret
+  const updated = store.save({ toUser: "zhangsan" });
+  assert.equal(updated.toUser, "zhangsan");
+  assert.equal(updated.hasCorpSecret, true);
+  assert.equal(store.resolveForTest({}).corpSecret, "my-wecom-secret");
+});
+
+test("zh-CN.tsv is valid tab-separated dictionary with no duplicate keys", () => {
+  const tsvPath = path.resolve("dashboard/public/zh-CN.tsv");
+  const lines = fs.readFileSync(tsvPath, "utf8").split(/\r?\n/).filter(Boolean);
+  assert.ok(lines.length >= 500, `Expected >= 500 dictionary lines, got ${lines.length}`);
+  const seen = new Set();
+  for (const line of lines) {
+    const parts = line.split("\t");
+    assert.equal(parts.length, 2, `Invalid TSV line (expected 2 tab-separated fields): ${line}`);
+    assert.equal(seen.has(parts[0]), false, `Duplicate TSV key: ${parts[0]}`);
+    seen.add(parts[0]);
+  }
+});
+
+test("parser-wrapper parses V4-china Chinese logs cleanly via mocked upstream", () => {
+  const dir = tmpDir();
+  const wrapperSrc = fs.readFileSync(path.resolve("dashboard/parser-wrapper.js"), "utf8");
+  const mockUpstream = `
+    "use strict";
+    const APP_RE = /^(\\S+)\\s\\[([^\\]]+)\\]\\s\\[([^\\]]+)\\]\\s\\[([^\\]]+)\\]\\s(\\S+)\\s\\[([^\\]]+)\\]\\s([\\s\\S]*)$/;
+    function parseLine(raw) {
+      const m = APP_RE.exec(raw);
+      if (!m) return null;
+      return {
+        ts: m[1], appTime: m[2], userName: m[3],
+        accountName: m[3] === "MAIN" ? null : m[3],
+        level: m[4].toLowerCase(), platform: m[5], title: m[6], message: m[7],
+        raw, kind: "generic"
+      };
+    }
+    module.exports = { parseLine, decodeReason: (x) => x };
+  `;
+  fs.writeFileSync(path.join(dir, "parser-upstream.js"), mockUpstream);
+  fs.writeFileSync(path.join(dir, "parser.js"), wrapperSrc);
+  const { parseLine } = require(path.join(dir, "parser.js"));
+
+  const runStart = parseLine(
+    "2026-12-03T01:00:00Z [09:00:00] [MAIN] [INFO] MAIN [RUN-START] 启动微软奖励脚本 | v4.3.6 | 账户数: 1 | 集群数: 1",
+  );
+  assert.equal(runStart.kind, "run-start");
+  assert.equal(runStart.version, "4.3.6");
+  assert.equal(runStart.totalAccounts, 1);
+
+  const loginCode = parseLine(
+    "2026-12-03T01:00:05Z [09:00:05] [u@outlook.com] [INFO] DESKTOP [LOGIN-PASSWORDLESS] 请批准登录并选择数字: 42",
+  );
+  assert.equal(loginCode.kind, "login-number");
+  assert.equal(loginCode.number, "42");
+
+  const accEnd = parseLine(
+    "2026-12-03T01:10:00Z [09:10:00] [MAIN] [INFO] MAIN [ACCOUNT-END] 账户完成: u@outlook.com | 获得积分=180 | 原余额=12000 | 现余额=12180 | 持续秒数=600.5",
+  );
+  assert.equal(accEnd.kind, "account-end");
+  assert.equal(accEnd.email, "u@outlook.com");
+  assert.equal(accEnd.gained, 180);
+  assert.equal(accEnd.newPoints, 12180);
+});

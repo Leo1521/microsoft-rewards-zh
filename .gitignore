@@ -1,0 +1,9 @@
+# Local secrets & runtime data — NEVER commit these!
+.env
+*.env
+*.vault
+*.key
+data/
+node_modules/
+.DS_Store
+Thumbs.db

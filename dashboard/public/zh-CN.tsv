@@ -1,0 +1,569 @@
+Overview	概览
+Accounts	账号
+Logs	日志
+Runs	运行记录
+Schedule	定时任务
+Config	配置
+Diagnostics	诊断
+Settings	设置
+Microsoft Rewards Dashboard	微软积分管理面板
+🏅 Rewards Dashboard	🏅 微软积分面板
+Start run	开始运行
+Stop	停止
+Restart	重新运行
+More actions	更多操作
+Force stop (SIGKILL)	强制终止（SIGKILL）
+Shut down control API	关闭控制 API
+Connecting…	正在连接…
+Connecting...	正在连接…
+Connected	已连接
+Disconnected	连接已断开
+Control API unavailable	控制 API 不可用
+Control API token rejected	控制 API 密钥验证失败
+Control API restarted — reconnected.	控制 API 已重启，连接已恢复。
+Dashboard server unreachable	无法连接面板服务器
+Bot backend offline	脚本服务离线
+Run started.	任务已启动。
+Stop signal sent.	已发送停止指令。
+Force stop sent.	已发送强制终止指令。
+Shutdown sent.	已发送关闭指令。
+Restart the bot? A run in progress will be stopped first.	重新运行脚本？当前正在执行的任务会先被停止。
+Force-kill the run (SIGKILL)? It gets no chance to clean up.	强制终止任务？脚本将无法执行正常的退出清理。
+Shut the control API down? The dashboard will go offline until you start it again on the bot host.	关闭控制 API？面板将无法连接，直到你在脚本所在设备上重新启动 API。
+Skip to main content	跳到主要内容
+Switch to dark mode	切换为深色模式
+Switch to light mode	切换为浅色模式
+Theme	主题
+Dashboard sections	面板页面
+Login approval needed	需要批准登录
+Development	开发版
+Idle	空闲
+Running	运行中
+Running now	正在运行
+Starting	正在启动
+Starting…	正在启动…
+Stopping	正在停止
+Stopped	已停止
+Sleeping	随机等待中
+Success	成功
+Complete	已全部完成
+Done	已完成
+Partial	部分完成
+Pending	待处理
+Error	错误
+Failed	失败
+Crashed	异常退出
+Interrupted	已中断
+Stalled	任务停滞
+Skipped	已跳过
+Ready	就绪
+Disabled	已禁用
+Enabled	已启用
+On	开启
+Off	关闭
+Yes	是
+No	否
+None	无
+None set	未设置
+Not set	未设置
+Not active	未启用
+Not scheduled	未设置定时任务
+Not applicable	不适用
+Not offered	未提供
+Not offered / N/A	未提供／不适用
+Unverified	未验证
+Attention	需要处理
+Confirmed	已确认
+Couldn’t confirm	无法确认
+Account status	账号状态
+Accounts Overview	账号概况
+Accounts tracked	已记录账号
+Combined balance	总积分余额
+Points earned last run	上次获得积分
+Accounts in error	异常账号
+Last run	上次运行
+Last duration	上次耗时
+Last run duration	上次运行耗时
+Schedule (2 active)	定时任务（已启用两处）
+Next run	下次运行
+Current state	当前状态
+Account not run: high bot score	账号未执行：自动化风险评分较高
+No accounts configured or observed yet.	尚未配置或发现账号。
+No configured accounts are available.	没有可用的已配置账号。
+No configured accounts found.	未找到已配置账号。
+No data yet.	暂无数据。
+No history yet	暂无历史记录
+No point history recorded for this account yet.	此账号尚无积分历史记录。
+No point history recorded yet.	尚无积分历史记录。
+No runs recorded yet.	尚无运行记录。
+No run today	今天尚未运行
+No stored sessions	没有已保存的登录会话
+No — seen in logs only	否，仅在日志中发现
+Configured in .env	已在 .env 中配置
+Batch run	批量运行
+Select	选择
+Select all	全选
+Run selected	运行所选账号
+Run selected accounts	运行所选账号
+Run only	仅运行此账号
+Delete account	删除账号
+Confirm delete account	确认删除账号
+Cancel delete	取消删除
+Permanently remove this account and its history from the dashboard	从面板永久删除此账号及其历史记录
+Streak protection	连续奖励保护
+Streaks and progress	连续奖励与进度
+Protection checked	保护状态已检查
+Daily streak	连续签到
+Success streak	连续成功次数
+days unavailable	保护天数未知
+streak unavailable	连续天数未知
+Balance	余额
+Points	积分
+Gained	获得积分
+New total	更新后总积分
+Duration	耗时
+Status	状态
+Started	开始时间
+Detail	详情
+Activity	活动
+Activities	活动
+Activity Status	活动状态
+Points breakdown	积分明细
+Summary	摘要
+Timeline	时间轴
+Trend	趋势
+Heatmap	热力图
+Day	日期
+Rewards day	奖励日期
+Date range	日期范围
+Point total over time	积分余额变化
+Points per day	每日积分
+Points collected per day	每日获得积分
+Points collected (API history)	获得积分（API 历史）
+Every recorded balance, oldest to newest	按时间从早到晚显示已记录的余额
+History points loaded	积分历史已加载
+Attributed	已归属
+Unattributed	未归属
+Bot collected	脚本获得积分
+Change in points since last check-in from all sources	自上次记录以来所有来源的积分变化
+Process exits	进程退出记录
+Runs recorded by the API	API 记录的任务
+How each run the control API launched actually ended	控制 API 启动的各次任务及实际退出结果
+Run history	运行历史
+Run in progress	任务正在运行
+Run sleeping	任务随机等待中
+Run stopped early	任务提前停止
+Latest run skipped	最近一次任务已跳过
+Run stalled before this account finished	此账号完成前任务已停滞
+Couldn’t read run history from the script.	无法读取脚本的运行历史。
+Syncing run history…	正在同步运行历史…
+Activity details will appear after this account’s first full v5 run.	此账号首次完整运行 v5 后会显示活动详情。
+Runs from before v5 don’t include the data this table uses, so there is nothing to show yet.	v5 之前的运行记录不含此表需要的数据，因此暂时无法显示。
+Migration completes on the first full v5 run	首次完整运行 v5 后完成迁移
+Not offered on this account	此账号未提供此活动
+Probably not offered (no streak for this account)	可能未提供（此账号无连续奖励记录）
+Listed by Microsoft, but there is no card for it on the page	微软列出了此活动，但页面中没有对应卡片
+Quota couldn’t be read	无法读取积分额度
+Offer data couldn’t be read	无法读取活动数据
+Completion not confirmed	尚未确认完成
+Claim not confirmed	尚未确认领取
+Claimable bonus unknown	可领取奖励未知
+No progress detected	未检测到进度变化
+Script couldn’t pick the right button	脚本无法确定正确按钮
+Control not found on the page	页面中未找到对应控件
+Search attempt limit reached	已达到搜索尝试次数上限
+Earn page pass didn’t finish	赚取页面流程未完成
+Step not completed yet	此步骤尚未完成
+Not collected	未获得
+No streak data was captured for this day.	未记录该日期的连续奖励数据。
+points not reported	脚本未报告积分
+Estimated from the balance change around this activity. Not verified by the script and not counted in any total.	根据此活动前后的余额变化估算，未经脚本验证，也未计入汇总。
+The script did not report points for this activity	脚本未报告此活动的积分
+Some points in this group were not reported by the script	脚本未报告此组中的部分积分
+Daily set	每日任务集
+Daily Set	每日任务集
+Punch cards	打卡活动
+Punch Cards	打卡活动
+App promotions	App 活动
+App Promotions	App 活动
+Desktop search	桌面搜索
+Desktop Search	桌面搜索
+Mobile search	移动搜索
+Mobile Search	移动搜索
+Bonus searches	额外搜索
+Daily check-in	每日签到
+Daily Check-In	每日签到
+Read to earn	阅读赚取
+Read to Earn	阅读赚取
+Visual search	视觉搜索
+Visual Search	视觉搜索
+More activities	更多活动
+More promotions	更多推广活动
+URL reward	链接奖励
+ExploreOnBing	必应探索活动
+Search	搜索
+Browser	浏览器
+Mobile	移动端
+Desktop	桌面端
+Live logs	实时日志
+Level	级别
+All	全部
+Errors only	仅错误
+Warnings and up	警告及以上
+Info and up	信息及以上
+Autoscroll	自动滚动
+Pause	暂停显示
+Resume	恢复显示
+Load 2000	加载 2000 条
+Download	下载
+Clear	清空
+No log lines match the current filter.	没有符合当前筛选条件的日志。
+Waiting for log lines…	等待日志…
+Filter lines…	筛选日志…
+0 lines buffered	已缓存 0 条日志
+Error captures	错误快照
+Error diagnostics	错误诊断
+No error text captured.	未保存错误文本。
+No error.txt in this capture.	此快照中没有 error.txt。
+Download dump.html	下载 dump.html
+screenshot	截图
+Refresh	刷新
+Loading activity…	正在加载活动…
+Automatic runs	自动运行
+This dashboard	由面板调度
+Bot container (Docker cron)	由脚本容器调度（Docker cron）
+Scheduler location	调度位置
+Two schedulers are available — pick the one that fits your setup	有两种调度方式，请根据部署方式选择一种
+Both schedulers are currently enabled — runs may double-fire. Disable one of them below.	两处调度均已启用，可能重复运行。请在下方关闭其中一处。
+Cron runs inside the bot container itself — it fires even if this dashboard is offline, and simply doesn't fire while the container is stopped (so there's no missed-run policy to configure).	定时任务由脚本容器执行，面板离线也不受影响。脚本容器停止期间不执行，也不会自动补跑。
+This scheduler runs inside the dashboard's own process — it needs the dashboard container to be up to fire, but can recover a missed run according to the policy below.	定时任务由面板执行，面板容器必须运行。错过的任务可按下方策略补跑。
+If a run was missed while the dashboard was offline	面板离线期间错过任务时
+Skip it	跳过
+Run once after startup	启动后补跑一次
+Run only within a grace period	仅在宽限时间内补跑
+Grace period in minutes	宽限时间（分钟）
+Cron expression	Cron 表达式
+Enter a 5-field cron expression.	请输入包含 5 个字段的 Cron 表达式。
+Skip if already running	任务已在运行时跳过
+Excluded accounts	排除的账号
+Exclude	排除
+Last triggered	上次触发
+Last result	上次结果
+Timezone	时区
+Save schedule	保存定时任务
+Not tracked here — see the Runs tab.	此处不记录，请查看“运行记录”页。
+Daily at 09:00	每天 09:00
+Twice daily (09:00, 21:00)	每天两次（09:00、21:00）
+Every 6 hours	每 6 小时
+Every 12 hours	每 12 小时
+Weekdays at 08:00	工作日 08:00
+Discard unsaved changes and switch scheduler?	放弃未保存的更改并切换调度方式？
+A scheduled run must include at least one account.	定时任务必须至少包含一个账号。
+Configuration	脚本配置
+Core	核心设置
+Workers	任务开关
+Search settings	搜索设置
+Experimental	实验功能
+Logging	日志设置
+Proxy	代理设置
+Webhooks	通知设置
+Other settings	其他设置
+Raw config	原始配置
+Reveal secrets	显示密钥
+Fetch webhook URLs and tokens from the control API	从控制 API 获取通知地址和令牌
+Hidden — use Reveal secrets above to edit	已隐藏，请先使用上方“显示密钥”再编辑
+🔒 Hidden until secrets are revealed	🔒 显示密钥后才可查看
+Save changes	保存更改
+Discard changes	放弃更改
+Reload from API	从 API 重新加载
+Discard unsaved edits and re-fetch config.json from the bot.	放弃未保存的修改，重新获取脚本的 config.json。
+Nothing changed.	没有更改。
+Already up to date.	已经是最新配置。
+Config update available	有可同步的配置字段
+Sync now	立即同步
+Syncing…	正在同步…
+Adds the missing fields with their defaults. Your existing values are never changed.	按默认值补充缺失字段，不更改你已有的配置值。
+Only the fields you actually change are sent	仅发送你实际修改的字段
+Saves each change automatically. Applies on the next run.	每次更改会自动保存，下次运行时生效。
+The bot rejected this config:	脚本拒绝了此配置：
+Show setting description	显示设置说明
+Hide setting description	隐藏设置说明
+Headless browser	无头浏览器
+Run browser invisibly	在后台运行浏览器
+Continue on bot warning	收到自动化警告后继续
+Continue on bot warning (legacy spelling)	收到自动化警告后继续（旧版字段）
+Continue the run after a bot warning	检测到自动化警告后仍继续运行
+Save error and unknown-login page diagnostics under diagnostics/	将错误及未知登录页面的诊断信息保存到 diagnostics/ 目录
+Ensure streak protection	确保连续奖励保护已启用
+Ensure streak protection is enabled	确保已开启连续奖励保护
+Auto-claim punchcard rewards	自动领取打卡奖励
+Auto-claim completed punchcard rewards	自动领取已完成的打卡奖励
+Skip non-point tasks	跳过无积分任务
+Skip tasks that award no points	跳过不会奖励积分的任务
+Local queries for ExploreOnBing	必应探索使用本地词库
+Use the local query list for ExploreOnBing	必应探索活动使用本地搜索词列表
+Claim bonus points	领取额外积分
+Complete daily set	完成每日任务集
+Complete "more activities"	完成“更多活动”任务
+Complete punchcards	完成打卡活动
+Complete app promotions	完成 App 活动
+Perform desktop searches	执行桌面端搜索
+Perform mobile searches	执行移动端搜索
+Farm bonus searches beyond the cap	达到上限后继续执行额外搜索
+Complete daily check-in	完成每日签到
+Complete Read-to-Earn	完成阅读赚取活动
+Activate search perk	激活搜索加成
+Activate the "search Nx more" perk when present (runs after the daily set)	存在“再搜索 N 次”加成时激活，在每日任务集之后执行
+Activate the visual-search streak and perform visual searches	激活视觉搜索连续奖励并执行视觉搜索
+Complete URL reward activities	完成链接奖励活动
+Complete ExploreOnBing offers	完成必应探索活动
+Scroll random results	随机滚动搜索结果
+Scroll randomly on results	在搜索结果中随机滚动
+Click random results	随机点击搜索结果
+Click random links	随机点击搜索结果链接
+Run on zero points	无剩余积分时继续搜索
+Run searches even when no search points remain	搜索积分额度用完后仍执行搜索
+Use account locale	使用账号地区
+Use each account's locale when building search queries	根据各账号的地区生成搜索词
+Parallel searching	并行搜索
+Run searches in parallel	并行执行桌面与移动搜索
+Cluster search	聚类搜索
+Cluster each main topic with Bing suggestions	使用必应建议扩展每个搜索主题
+API search	API 搜索
+Perform Bing searches over HTTP instead of driving a browser page	通过 HTTP 执行必应搜索，无需操作浏览器页面
+API ExploreOnBing	API 必应探索
+Complete ExploreOnBing offers over HTTP instead of the browser	通过 HTTP 完成必应探索活动
+Block media	屏蔽媒体请求
+Block browser image and media requests to reduce traffic	拦截浏览器图片和媒体请求以减少流量
+Edge browsing	Edge 浏览活动
+Report the 30-minute Edge browsing activity as a background HTTP task	通过后台 HTTP 任务上报 30 分钟 Edge 浏览活动
+Browser search API report	浏览器搜索后上报 API
+Send one experimental API search per account after browser searches	浏览器搜索后，为每个账号发送一次实验性 API 搜索
+Debug logs	调试日志
+Enable debug logging	启用调试日志
+Console log filter	控制台日志筛选
+Enable console log filtering	启用控制台日志筛选
+Proxy query engine requests	查询源请求使用代理
+Ignore certificate errors	忽略证书错误
+Disable browser TLS certificate verification for intercept proxies	使用拦截代理时禁用浏览器 TLS 证书验证
+Discord webhook	Discord 通知
+Enable Discord webhook	启用 Discord 通知
+Telegram webhook	Telegram 通知
+Enable Telegram webhook	启用 Telegram 通知
+ntfy webhook	ntfy 通知
+Enable ntfy notifications	启用 ntfy 通知
+Webhook log filter	通知日志筛选
+Enable webhook log filtering	启用通知日志筛选
+Session path	会话目录
+Directory to store browser sessions	浏览器登录会话保存目录
+Rewards mode	任务执行模式
+Clusters	并发账号组数
+Number of concurrent account clusters	同时运行的账号组数量
+Global timeout	全局超时时间
+Timeout for all actions	所有操作的超时时间
+Delay before next account	账号切换间隔
+Minimum delay before starting the next configured account	开始下一个账号前的最短等待时间
+Maximum delay before starting the next configured account	开始下一个账号前的最长等待时间
+Delay between tasks	任务间隔
+Minimum delay before starting the next task on the same platform	同一平台下一个任务前的最短等待时间
+Maximum delay before starting the next task on the same platform	同一平台下一个任务前的最长等待时间
+Max bonus searches	额外搜索次数上限
+Max bonus searches per run (when Bonus searches is on)	启用额外搜索时，每轮额外搜索的最大次数
+Max Explore on Bing attempts	必应探索尝试次数上限
+Max unused search queries tried per Explore on Bing offer	每个必应探索活动可尝试的新搜索词数量上限
+Query sources	搜索词来源
+Sources used to build the search query pool	用于生成搜索词池的来源
+Search result visit time	搜索结果停留时间
+Time to spend on each search result	每次搜索结果的停留时间
+Delay between searches	搜索间隔
+Minimum delay between searches	两次搜索之间的最短等待时间
+Maximum delay between searches	两次搜索之间的最长等待时间
+Delay for reading	阅读间隔
+Minimum delay for reading	阅读任务的最短间隔
+Maximum delay for reading	阅读任务的最长间隔
+Console filter mode	控制台筛选模式
+Console filter levels	控制台筛选级别
+Console filter keywords	控制台筛选关键词
+Console filter regex patterns	控制台筛选正则表达式
+Webhook filter mode	通知筛选模式
+Webhook filter levels	通知筛选级别
+Webhook filter keywords	通知筛选关键词
+Webhook filter regex patterns	通知筛选正则表达式
+Whitelist	白名单
+Blacklist	黑名单
+Log levels to filter	要筛选的日志级别
+Log levels to send	要发送的日志级别
+Keywords to filter	要筛选的关键词
+Regex patterns for filtering	用于筛选的正则表达式
+Discord webhook URL	Discord 通知地址
+Telegram bot token	Telegram 机器人令牌
+Telegram chat ID	Telegram 会话 ID
+Telegram chat id	Telegram 会话 ID
+ntfy server URL	ntfy 服务器地址
+ntfy topic	ntfy 主题
+ntfy auth token	ntfy 认证令牌
+ntfy authentication token	ntfy 认证令牌
+ntfy notification title	ntfy 通知标题
+ntfy tags	ntfy 标签
+ntfy priority	ntfy 优先级
+Notification title	通知标题
+Notification tags	通知标签
+Notification priority (1-5)	通知优先级（1–5）
+Add	添加
+Already in the list.	列表中已存在。
+Enter a valid number.	请输入有效数字。
+Apply recommended filter	应用推荐筛选
+Applying…	正在应用…
+recommended webhook filter	推荐的通知日志筛选
+Session management	登录会话管理
+Clear sessions	清除登录会话
+Clearing…	正在清除…
+Clearing sessions can fix most common login issues	清除登录会话可以解决多数常见登录问题
+The bot must be idle to clear a session	脚本必须处于空闲状态才能清除登录会话
+Nothing stored for this account yet	此账号尚未保存登录会话
+Language	语言
+Geo locale	地区
+Recovery email	恢复邮箱
+TOTP secret	TOTP 密钥
+Version	版本
+v4 only	仅适用于 v4
+v5 only	仅适用于 v5
+14d	14 天
+30d	30 天
+90d	90 天
+profiles	个账号
+points	积分
+timestamp	时间
+errors	个错误
+selected	已选择
+unconfigured	未配置
+coming up	即将运行
+just now	刚刚
+request failed	请求失败
+Default	默认主题
+Set	设置
+Loading…	正在加载…
+Parsed from the bot’s own log output	根据脚本自身的日志解析
+Accounts are configured in the bot’s	账号配置保存在脚本的
+— don’t start a second run on top of one in progress	— 当前任务未结束时不重复启动
+Times are evaluated in the scheduler’s own timezone (dashboard: its	时间按调度服务自身的时区计算（面板使用其
+; bot container: its own	；脚本容器使用自身的
+). If a scheduler's host was offline, the local scheduler applies its missed-run policy at startup — the container scheduler simply didn’t fire.	）。若调度服务离线，面板调度可按策略补跑，脚本容器调度不会补跑。
+Valid: google, wikipedia, wikirandom, hackernews, reddit, local, or rss.<source> (e.g. rss.bbc, rss.googleNews).	可选来源：google、wikipedia、wikirandom、hackernews、reddit、local，或 rss.<来源>（例如 rss.bbc、rss.googleNews）。
+before enabling a push-notification webhook like ntfy, or you’ll get a notification for every log line, including debug noise. With it enabled, only account start, 2FA codes, and account completion summaries are delivered. Use whitelist mode and the “Webhook filter keywords” field below to customize exactly which notifications you receive.	后再开启 ntfy 等推送通知，否则每条日志（含调试信息）都会推送。启用后仅发送账号开始、两步验证代码与账号结束摘要。可通过白名单模式及下方“通知筛选关键词”自定义接收内容。
+Clearing a session logs that account out immediately. It will need to sign in again — and re-approve 2FA if used — on its next run. Only clear a session if you're actually seeing login problems for that account.	清除会话会立即注销该账号。下次运行时需要重新登录，启用了两步验证时也要再次批准。仅在账号出现登录问题时清除会话。
+Connections	连接
+In progress	进行中
+Reported	已报告
+Unavailable	不可用
+Streak Protection	连续奖励保护
+Streaks & progress	连续奖励与进度
+Streak board	连续奖励面板
+Points available	可用积分
+Basic view	基础视图
+Appears after the next run	下次运行后显示
+The basic view appears after this account’s next run.	此账号下次运行后会显示基础视图。
+On v4 it shows points per source, the search split and points available. v5 adds per-activity status, streaks and more.	v4 会显示各来源积分、搜索拆分与可用积分；v5 额外支持逐项活动状态、连续奖励等。
+Daily Set and More Promos are reported together	每日任务集与更多推广合并统计
+Daily Set / More Promos split	每日任务集与更多推广拆分
+per-activity status	单活动状态
+mobile search quota	移动搜索额度
+search perk	搜索加成
+balance estimates	余额估算
+quota incomplete	搜索额度未刷满
+Quota incomplete	搜索额度未刷满
+Gained, but the script did not tie these to an activity (for example punch card steps)	已获得积分，但脚本未将其归属到具体活动（例如打卡步骤）
+Searches	搜索
+Mobile search quota	移动端搜索额度
+Bonus Claim	额外奖励领取
+Bonus point claim	领取额外积分
+Search Perk	搜索加成
+Promotions	推广活动
+More Promos	更多推广
+Earn Page	赚取页面
+App Rewards	App 奖励
+Account run	账号运行
+Other	其他
+Edge Browsing	Edge 浏览
+Bing Search	必应搜索
+Bing App	必应 App
+PC searches	桌面搜索
+Mobile searches	移动搜索
+Daily Check-in	每日签到
+Load 5000	加载 5000 条
+Show/Hide Email Addresses	显示/隐藏邮箱地址
+Hide email addresses	隐藏邮箱地址
+Show email addresses	显示邮箱地址
+Server	服务器
+Target server	目标服务器
+Select a server	选择服务器
+All servers	全部服务器
+Default Server	默认服务器
+Add a server in Connections	请在“连接”中添加服务器
+Enable the server in Connections	请在“连接”中启用服务器
+Select a server for controls	请选择要控制的服务器
+Select a server first.	请先选择一个服务器。
+Select an enabled server in the control bar, or enable one in Connections, to use this tab.	请在上方控制栏选择一个已启用的服务器，或在“连接”页启用服务器以使用此页面。
+Add server	添加服务器
+Name	名称
+Control API URL	控制 API 地址
+Control API token	控制 API 令牌
+(optional)	（可选）
+Control API token (optional)	控制 API 令牌（可选）
+Paste token	粘贴令牌
+Stored token (leave blank to keep)	已保存令牌（留空则保持不变）
+Hidden; leave blank to keep	已隐藏；留空则保持不变
+Show	显示
+Hide	隐藏
+A token is stored. If you change the URL, enter the token again or clear it.	已保存令牌。如果修改地址，请重新输入令牌或勾选清除。
+Stored on the dashboard and never displayed again.	仅保存在面板本地，之后不会再次显示。
+Fields containing the stored token are hidden. Leave them blank to keep their existing values.	包含已保存令牌的字段已隐藏，留空则保持原值。
+Clear the stored token	清除已保存的令牌
+Test connection	测试连接
+Cancel	取消
+Each server has its own accounts, history, schedule and controls.	每个服务器拥有独立的账号、历史记录、定时任务与控制操作。
+Drag the handle to reorder servers, or focus it and use the arrow keys.	拖动把手可调整服务器顺序，或选中后使用方向键调整。
+Drag or use arrow keys to reorder	拖动或使用方向键排序
+Not checked yet	尚未检查
+Edit	编辑
+Test	测试
+Enable	启用
+Disable	禁用
+Export	导出
+Export this server's data for an older dashboard	导出此服务器的数据（兼容旧版面板）
+Remove	移除
+Cancel remove	取消移除
+Remove this server	移除此服务器
+Remove this server. Its historical data will be retained.	移除此服务器（将保留其历史数据）。
+Finish editing before removing a server	请先完成编辑再移除服务器
+No servers configured. Add a connection to get started.	尚未配置服务器，请先添加一个连接。
+Server order updated.	服务器排序已更新。
+connected	已连接
+disabled	已禁用
+unavailable	不可用
+authentication	认证失败
+unreachable	无法连接
+connecting	正在连接
+Connected and authenticated.	连接成功且认证通过。
+Control API authentication was rejected.	控制 API 认证被拒绝。
+Control API authentication was rejected. Check the connection token.	控制 API 认证被拒绝，请检查连接令牌。
+Control API requires a token. Update the connection token.	控制 API 需要令牌，请更新连接令牌。
+Control API is unreachable or timed out.	控制 API 无法连接或连接超时。
+Unexpected Control API response.	控制 API 返回了意外的响应。
+Enter a valid HTTP or HTTPS Control API URL.	请输入有效的 HTTP 或 HTTPS 控制 API 地址。
+The Control API URL must not contain credentials, a query, or a fragment.	控制 API 地址不能包含凭据、查询参数或锚点。
+Enter the token again or clear it when changing the Control API URL.	修改控制 API 地址时，请重新输入令牌或清除令牌。
+Include removed and disabled servers	包含已移除和已禁用的服务器
+Show retained accounts as read-only.	以只读方式显示保留的历史账号。
+Remove account	移除账号
+Confirm remove account	确认移除账号
+The account must be idle to delete it	账号必须处于空闲状态才能删除
+Remove this account and its history from the dashboard	从面板移除此账号及其历史记录
+Removed and disabled servers show retained dashboard activity, not full upstream logs.	已移除和已禁用的服务器仅显示面板保留的活动记录，而非完整脚本日志。
+Show all recorded runs	显示所有已记录的运行
+Load older runs	加载更早的运行记录
+Loading schedule…	正在加载定时任务…
+Wait for the schedule to finish saving.	请等待定时任务保存完成。
+Discard unsaved schedule changes and switch server?	放弃未保存的定时任务更改并切换服务器？
+Wait for the configuration change to finish saving.	请等待配置更改保存完成。
+Discard unsaved configuration changes and switch server?	放弃未保存的配置更改并切换服务器？

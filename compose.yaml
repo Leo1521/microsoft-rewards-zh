@@ -1,0 +1,73 @@
+services:
+  microsoft-rewards:
+    image: ghcr.io/leo1521/microsoft-rewards-zh-script:latest
+    container_name: microsoft-rewards-script
+    restart: unless-stopped
+    stop_grace_period: 60s
+    cpus: "1.0"
+    shm_size: "1gb"
+
+    environment:
+      TZ: "Asia/Shanghai"
+      NODE_ENV: "production"
+
+      # 控制 API（请将 API_TOKEN 改成你自己的随机字符串，并与下方 dashboard 保持一致）
+      API_MODE: "true"
+      API_HOST: "0.0.0.0"
+      API_PORT: "3010"
+      API_TOKEN: "${API_TOKEN:-change-me-to-a-random-secret-token}"
+      API_ALLOW_CONFIG_WRITE: "true"
+      API_ALLOW_SCHEDULE_WRITE: "true"
+
+      # 每天不定时运行两次：01:00~05:00 和 13:00~17:00 之间随机执行
+      # 如希望白天运行，可改为 CRON_SCHEDULE: "0 8,18 * * *" + MAX_SLEEP_MINUTES: "180"
+      CRON_SCHEDULE: "0 1,13 * * *"
+      RUN_ON_START: "false"
+      SKIP_RANDOM_SLEEP: "false"
+      MIN_SLEEP_MINUTES: "0"
+      MAX_SLEEP_MINUTES: "240"
+
+      # V4-china 国内推荐搜索配置
+      CONFIG_CLUSTERS: "1"
+      CONFIG_SEARCH_QUERY_ENGINES: "china,local"
+      CONFIG_SEARCH_PARALLEL: "false"
+      CONFIG_SEARCH_DELAY_MIN: "6min"
+      CONFIG_SEARCH_DELAY_MAX: "12min"
+
+    volumes:
+      - ./data/script-config:/usr/src/microsoft-rewards-script/config
+      - ./data/script-sessions:/usr/src/microsoft-rewards-script/sessions
+      - ./data/script-logs:/usr/src/microsoft-rewards-script/logs
+      - ./data/script-diagnostics:/usr/src/microsoft-rewards-script/diagnostics
+
+    security_opt:
+      - no-new-privileges:true
+
+  rewards-dashboard:
+    image: ghcr.io/leo1521/microsoft-rewards-zh-dashboard:latest
+    container_name: rewards-dashboard
+    restart: unless-stopped
+    cpus: "0.5"
+    mem_limit: "256m"
+
+    environment:
+      TZ: "Asia/Shanghai"
+      CONTROL_API_URL: "http://microsoft-rewards:3010"
+      CONTROL_API_TOKEN: "${API_TOKEN:-change-me-to-a-random-secret-token}"
+      DASHBOARD_TITLE: "微软积分面板"
+
+      # 强烈建议：如需外网访问或保护网页内账号管理功能，请设置面板登录账号和密码
+      # DASHBOARD_USERNAME: "admin"
+      # DASHBOARD_PASSWORD: "your-strong-password"
+
+    ports:
+      - "8890:8890"
+
+    volumes:
+      - ./data/dashboard:/data
+
+    depends_on:
+      - microsoft-rewards
+
+    security_opt:
+      - no-new-privileges:true
