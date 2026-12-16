@@ -1,9 +1,9 @@
-# Builds directly on chiihero/Microsoft-Rewards-Script (V4-china) without modifying upstream source.
+# Builds directly on chiihero/Microsoft-Rewards-Script (V4-cn) without modifying upstream source.
 # Adds encrypted WebUI account vault + /zh-accounts Control API proxy.
 
 ARG UPSTREAM_REPO=https://github.com/chiihero/Microsoft-Rewards-Script.git
-ARG UPSTREAM_BRANCH=V4-china
-ARG UPSTREAM_REF=V4-china
+ARG UPSTREAM_BRANCH=V4-cn
+ARG UPSTREAM_REF=V4-cn
 
 FROM node:24-slim AS builder
 
@@ -38,6 +38,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     cron \
     curl \
     gettext-base \
+    procps \
     tzdata \
     fonts-noto-cjk \
     && rm -rf /var/lib/apt/lists/*

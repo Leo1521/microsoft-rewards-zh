@@ -27,7 +27,7 @@ services:
       MIN_SLEEP_MINUTES: "0"
       MAX_SLEEP_MINUTES: "240"
 
-      # V4-china 国内推荐搜索配置
+      # V4-cn 国内推荐搜索配置
       CONFIG_CLUSTERS: "1"
       CONFIG_SEARCH_QUERY_ENGINES: "china,local"
       CONFIG_SEARCH_PARALLEL: "false"

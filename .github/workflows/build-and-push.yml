@@ -20,7 +20,7 @@ permissions:
 env:
   REGISTRY: ghcr.io
   SCRIPT_UPSTREAM_REPO: chiihero/Microsoft-Rewards-Script
-  SCRIPT_UPSTREAM_BRANCH: V4-china
+  SCRIPT_UPSTREAM_BRANCH: V4-cn
   DASH_UPSTREAM_REPO: mgrimace/rewards-dashboard
   DASH_UPSTREAM_BRANCH: main
 
@@ -119,7 +119,7 @@ jobs:
           echo "Plan -> script=${BUILD_SCRIPT} (${SCRIPT_SHA:0:7}), dashboard=${BUILD_DASH} (${DASH_TAG} / ${DASH_SHA:0:7})"
 
   build-script:
-    name: Build Script Image (V4-china + Vault)
+    name: Build Script Image (V4-cn + Vault)
     needs: detect
     if: needs.detect.outputs.build_script == 'true'
     runs-on: ubuntu-latest
@@ -149,7 +149,7 @@ jobs:
             ${{ env.REGISTRY }}/${{ needs.detect.outputs.repo_lower }}-script:up-${{ needs.detect.outputs.script_short }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
-            org.opencontainers.image.description=Microsoft Rewards V4-china script with encrypted WebUI account vault
+            org.opencontainers.image.description=Microsoft Rewards V4-cn script with encrypted WebUI account vault
           cache-from: type=gha,scope=script
           cache-to: type=gha,scope=script,mode=max
 

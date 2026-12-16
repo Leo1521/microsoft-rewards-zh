@@ -1,6 +1,6 @@
 # Microsoft Rewards ZH（双镜像懒人增强版）
 
-基于上游 [chiihero/Microsoft-Rewards-Script (`V4-china`)](https://github.com/chiihero/Microsoft-Rewards-Script) 与 [mgrimace/rewards-dashboard](https://github.com/mgrimace/rewards-dashboard) 构建的中文增强 Docker 双镜像方案，支持 **网页可视化配置微软账号与企业微信应用通知**，并通过 GitHub Actions 每天自动检测上游更新、构建多架构（`amd64` / `arm64`）镜像推送到 GHCR。
+基于上游 [chiihero/Microsoft-Rewards-Script (`V4-cn`)](https://github.com/chiihero/Microsoft-Rewards-Script) 与 [mgrimace/rewards-dashboard](https://github.com/mgrimace/rewards-dashboard) 构建的中文增强 Docker 双镜像方案，支持 **网页可视化配置微软账号与企业微信应用通知**，并通过 GitHub Actions 每天自动检测上游更新、构建多架构（`amd64` / `arm64`）镜像推送到 GHCR。
 
 ## 核心特性
 
@@ -14,7 +14,7 @@
   - 支持面板 Basic Auth 登录保护（`DASHBOARD_USERNAME` / `DASHBOARD_PASSWORD`）。
 - **不惧上游更新的架构**：
   - **脚本镜像** (`ghcr.io/leo1521/microsoft-rewards-zh-script:latest`)：零修改上游代码，外挂轻量代理支持账号加密热重载；
-  - **面板镜像** (`ghcr.io/leo1521/microsoft-rewards-zh-dashboard:latest`)：构建时动态向最新 `index.html` 注入中文汉化与设置页，薄封装 `lib/parser.js` 兼容 `V4-china` 中文日志，上游 UI 重构也不会白屏。
+  - **面板镜像** (`ghcr.io/leo1521/microsoft-rewards-zh-dashboard:latest`)：构建时动态向最新 `index.html` 注入中文汉化与设置页，薄封装 `lib/parser.js` 兼容 `V4-cn` 中文日志，上游 UI 重构也不会白屏。
 - **内置每天不定时运行两次**：默认每天 `01:00–05:00` 与 `13:00–17:00` 随机休眠后执行。
 
 ---
@@ -40,7 +40,7 @@
 
 | 镜像 | 地址 | 上游来源 |
 | --- | --- | --- |
-| 脚本镜像 | `ghcr.io/leo1521/microsoft-rewards-zh-script:latest` | `chiihero/Microsoft-Rewards-Script` (`V4-china`) |
+| 脚本镜像 | `ghcr.io/leo1521/microsoft-rewards-zh-script:latest` | `chiihero/Microsoft-Rewards-Script` (`V4-cn`) |
 | 面板+通知镜像 | `ghcr.io/leo1521/microsoft-rewards-zh-dashboard:latest` | `mgrimace/rewards-dashboard` (`main`) |
 
 GitHub Actions 每天北京时间 `04:00` 自动检查两个上游仓库：
