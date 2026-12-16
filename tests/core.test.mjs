@@ -8,6 +8,11 @@ import { createRequire } from "node:module";
 import { EncryptedVault } from "../shared/vault.mjs";
 import { AccountStore } from "../script/zh-account-store.mjs";
 import { WeComStore } from "../dashboard/zh-wecom-store.mjs";
+import {
+  normalizeLogEntry,
+  normalizeLogsPayload,
+  createSseLogNormalizer,
+} from "../dashboard/zh-gateway.mjs";
 
 const require = createRequire(import.meta.url);
 
@@ -165,13 +170,52 @@ test("parser-wrapper parses V4-china Chinese logs cleanly via mocked upstream", 
 
 test("zh-gateway preserves client Host header when proxying to upstream dashboard", () => {
   const gatewaySrc = fs.readFileSync(path.resolve("dashboard/zh-gateway.mjs"), "utf8");
-  const fnMatch = /function proxyToDashboard\(req, res\)\s*\{[\s\S]*?\n\}/.exec(gatewaySrc);
+  const fnMatch = /function proxyToDashboard\([^)]*\)\s*\{[\s\S]*?\n\}/.exec(gatewaySrc);
   assert.ok(fnMatch, "proxyToDashboard function must exist");
   assert.equal(
     /delete\s+headers\.host\b/.test(fnMatch[0]),
     false,
     "proxyToDashboard must not delete Host header or upstream same-origin CSRF checks will fail",
   );
+});
+
+test("zh-gateway normalizes non-ISO V4-china log timestamps so controller logs sort chronologically", () => {
+  const controllerLog = {
+    id: 10,
+    ts: null,
+    receivedAt: "2026-12-03T07:33:34.100Z",
+    title: "CONTROLLER",
+    message: "config.json updated via API (PATCH)",
+  };
+  const scriptLog = {
+    id: 50,
+    ts: "12/3/2026, 3:58:31 PM",
+    receivedAt: "2026-12-03T07:58:31.200Z",
+    title: "FLOW",
+    message: "大任务间隔等待 | 211秒",
+  };
+
+  const payload = normalizeLogsPayload({ logs: [scriptLog, controllerLog] });
+  const sorted = [...payload.logs].sort((a, b) =>
+    String(a.ts || a.receivedAt).localeCompare(String(b.ts || b.receivedAt)),
+  );
+  assert.equal(sorted[0].title, "CONTROLLER", "Older controller log (3:33 PM) must sort before newer script log (3:58 PM)");
+  assert.equal(sorted[1].title, "FLOW");
+  assert.equal(sorted[1].ts, "2026-12-03T07:58:31.200Z");
+
+  // SSE stream normalizer handles split chunks and leaves non-log events untouched
+  const emitted = [];
+  const sse = createSseLogNormalizer((out) => emitted.push(out));
+  sse.push('event: state\ndata: {"ok":true}\n\nevent: log\ndata: ');
+  sse.push(`${JSON.stringify(scriptLog)}\n\n`);
+  sse.flush();
+
+  assert.equal(emitted.length, 2);
+  assert.equal(emitted[0], 'event: state\ndata: {"ok":true}\n\n');
+  const dataLine = emitted[1].split("\n").find((l) => l.startsWith("data:"));
+  const parsedLog = JSON.parse(dataLine.slice(5).trim());
+  assert.equal(parsedLog.ts, "2026-12-03T07:58:31.200Z");
+  assert.equal(normalizeLogEntry({ ts: "2026-12-03T08:00:00.000Z" }).ts, "2026-12-03T08:00:00.000Z");
 });
 
 test("zh-CN.js translates dynamic config, schedule, and error toasts", async () => {

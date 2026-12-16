@@ -2,10 +2,98 @@ import http from "node:http";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { DatabaseSync } from "node:sqlite";
 import { WeComStore } from "./zh-wecom-store.mjs";
 import { WeComNotifier, sendWeComMessage } from "./zh-wecom-bridge.mjs";
+
+const ISO_TS_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/;
+
+/**
+ * Upstream rewards-dashboard sorts live log entries lexicographically by
+ * `String(e.ts || e.receivedAt || "")`. V4-china script logs carry locale-formatted
+ * `ts` strings (e.g. "12/3/2026, 3:58:31 PM", starting with '1'), while controller
+ * logs have `ts: null` and fall back to ISO-8601 `receivedAt` ("2026-...", starting
+ * with '2'), causing controller logs to stay pinned permanently at the bottom.
+ * Normalizing non-ISO `ts` to ISO-8601 `receivedAt` restores chronological ordering.
+ */
+export function normalizeLogEntry(entry) {
+  if (!entry || typeof entry !== "object") return entry;
+  const ts = typeof entry.ts === "string" ? entry.ts.trim() : "";
+  if (ts && ISO_TS_RE.test(ts)) return entry;
+  const receivedAt = typeof entry.receivedAt === "string" ? entry.receivedAt.trim() : "";
+  if (receivedAt && ISO_TS_RE.test(receivedAt)) {
+    return { ...entry, ts: receivedAt };
+  }
+  if (ts) {
+    const parsed = new Date(ts);
+    if (!Number.isNaN(parsed.getTime())) {
+      return { ...entry, ts: parsed.toISOString() };
+    }
+  }
+  return entry;
+}
+
+export function normalizeLogsPayload(payload) {
+  if (!payload || typeof payload !== "object") return payload;
+  let changed = false;
+  const out = { ...payload };
+  for (const key of ["logs", "entries"]) {
+    if (Array.isArray(payload[key])) {
+      out[key] = payload[key].map((item) => {
+        const next = normalizeLogEntry(item);
+        if (next !== item) changed = true;
+        return next;
+      });
+    }
+  }
+  return changed ? out : payload;
+}
+
+export function createSseLogNormalizer(onOutput) {
+  let buffer = "";
+  const transformFrame = (frame) => {
+    const lines = frame.split(/\r?\n/);
+    const isLogEvent = lines.some((l) => /^event:\s*log\s*$/.test(l));
+    if (!isLogEvent) return frame;
+    return lines
+      .map((line) => {
+        if (!line.startsWith("data:")) return line;
+        const raw = line.slice(5).trim();
+        if (!raw) return line;
+        try {
+          const parsed = JSON.parse(raw);
+          const normalized = parsed && typeof parsed === "object" && parsed.entry
+            ? { ...parsed, entry: normalizeLogEntry(parsed.entry) }
+            : normalizeLogEntry(parsed);
+          return `data: ${JSON.stringify(normalized)}`;
+        } catch {
+          return line;
+        }
+      })
+      .join("\n");
+  };
+
+  return {
+    push(chunk) {
+      buffer += chunk;
+      let match;
+      while ((match = /\r?\n\r?\n/.exec(buffer)) !== null) {
+        const frame = buffer.slice(0, match.index);
+        const sep = match[0];
+        buffer = buffer.slice(match.index + sep.length);
+        onOutput(transformFrame(frame) + sep);
+      }
+    },
+    flush() {
+      if (buffer) {
+        onOutput(transformFrame(buffer));
+        buffer = "";
+      }
+    },
+  };
+}
 
 const PUBLIC_PORT = Number(process.env.PORT || 8890);
 const INTERNAL_PORT = Number(process.env.ZH_INTERNAL_DASH_PORT || PUBLIC_PORT + 1);
@@ -234,11 +322,17 @@ async function handleZhApi(req, res, url) {
   return sendJson(res, 404, { error: "Not found" });
 }
 
-function proxyToDashboard(req, res) {
+function proxyToDashboard(req, res, pathname = "") {
+  const isLogsApi = req.method === "GET" && pathname === "/api/logs";
+  const isEventsSse = req.method === "GET" && pathname === "/api/events";
   const headers = { ...req.headers };
   // Preserve client Host header so upstream rewards-dashboard's same-origin
   // CSRF check (new URL(origin).host === req.headers.host) succeeds on POST/PUT/DELETE.
   delete headers.authorization; // Auth already verified by gateway.
+  if (isLogsApi || isEventsSse) {
+    // Request uncompressed loopback payload so we can normalize non-ISO V4-china timestamps.
+    delete headers["accept-encoding"];
+  }
   const upstreamReq = http.request(
     {
       hostname: "127.0.0.1",
@@ -253,11 +347,53 @@ function proxyToDashboard(req, res) {
       if (req.url === "/" || req.url.startsWith("/index.html") || req.url.startsWith("/zh-")) {
         resHeaders["cache-control"] = "no-cache";
       }
+
+      if (isLogsApi && upstreamRes.statusCode === 200) {
+        const chunks = [];
+        upstreamRes.on("data", (c) => chunks.push(c));
+        upstreamRes.on("end", () => {
+          const rawBuf = Buffer.concat(chunks);
+          let outBuf = rawBuf;
+          try {
+            const parsed = JSON.parse(rawBuf.toString("utf8"));
+            const normalized = normalizeLogsPayload(parsed);
+            if (normalized !== parsed) {
+              outBuf = Buffer.from(JSON.stringify(normalized), "utf8");
+            }
+          } catch {}
+          delete resHeaders["transfer-encoding"];
+          delete resHeaders["content-encoding"];
+          resHeaders["content-length"] = String(outBuf.length);
+          res.writeHead(200, resHeaders);
+          res.end(outBuf);
+        });
+        return;
+      }
+
+      if (isEventsSse && upstreamRes.statusCode === 200) {
+        delete resHeaders["content-length"];
+        res.writeHead(200, resHeaders);
+        if (typeof res.flushHeaders === "function") res.flushHeaders();
+        const sse = createSseLogNormalizer((out) => {
+          if (!res.writableEnded) res.write(out);
+        });
+        upstreamRes.setEncoding("utf8");
+        upstreamRes.on("data", (chunk) => sse.push(chunk));
+        upstreamRes.on("end", () => {
+          sse.flush();
+          if (!res.writableEnded) res.end();
+        });
+        return;
+      }
+
       res.writeHead(upstreamRes.statusCode || 502, resHeaders);
       if (typeof res.flushHeaders === "function") res.flushHeaders();
       upstreamRes.pipe(res);
     },
   );
+  res.on("close", () => {
+    if (!res.writableEnded) upstreamReq.destroy();
+  });
   upstreamReq.on("error", () => {
     if (!res.headersSent) {
       sendJson(res, 503, { error: "面板服务启动中，请稍候刷新..." });
@@ -307,7 +443,7 @@ function startUpstreamDashboard() {
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, "http://localhost");
   if (url.pathname === "/api/health") {
-    return proxyToDashboard(req, res);
+    return proxyToDashboard(req, res, url.pathname);
   }
   if (!isDashboardAuthorized(req)) return requireDashboardAuth(res);
 
@@ -320,7 +456,7 @@ const server = http.createServer((req, res) => {
     });
   }
 
-  return proxyToDashboard(req, res);
+  return proxyToDashboard(req, res, url.pathname);
 });
 
 async function main() {
@@ -343,10 +479,15 @@ async function shutdown() {
   process.exit(0);
 }
 
-process.on("SIGINT", () => void shutdown());
-process.on("SIGTERM", () => void shutdown());
+const isEntrypoint =
+  Boolean(process.argv[1]) && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
-void main().catch((err) => {
-  console.error("[zh-gateway] 启动失败:", err.message);
-  process.exit(1);
-});
+if (isEntrypoint) {
+  process.on("SIGINT", () => void shutdown());
+  process.on("SIGTERM", () => void shutdown());
+
+  void main().catch((err) => {
+    console.error("[zh-gateway] 启动失败:", err.message);
+    process.exit(1);
+  });
+}
