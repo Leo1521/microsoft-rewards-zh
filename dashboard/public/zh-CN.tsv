@@ -622,3 +622,12 @@ estimated value	估算价值
 Est. value	估算价值
 Running…	运行中…
 Set a currency and points rate on a server (Connections tab) to see estimated values.	请先在“连接”页为服务器设置货币和积分汇率，再查看估算价值。
+1 – Min	1 – 最低
+2 – Low	2 – 较低
+3 – Default	3 – 默认
+4 – High	4 – 较高
+5 – Max	5 – 最高
+Filter mode (whitelist/blacklist)	筛选模式（白名单 / 黑名单）
+Browser completes web tasks through rendered controls, checking /earn before remaining flyout activities. API signs in, saves desktop/mobile cookies and closes the browsers; remaining work, including Visual Search, uses HTTP.	浏览器模式通过页面控件完成网页任务，先检查 /earn 再处理侧边栏活动；API 模式登录后保存桌面/移动 Cookie 即关闭浏览器，其余任务（含视觉搜索）通过 HTTP 完成。
+Prewarm desktop login	预热桌面端登录
+Skip when completed today	今日已完成时跳过

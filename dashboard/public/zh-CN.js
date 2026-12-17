@@ -77,6 +77,20 @@
     'webhook.webhookLogFilter.keywords': 'Webhook filter keywords',
     'webhook.webhookLogFilter.regexPatterns': 'Webhook filter regex patterns',
     'points goal': 'Points goal',
+    prewarmDesktopLogin: '预热桌面端登录',
+    'webhook.pushplus.enabled': 'PushPlus 推送通知',
+    'webhook.serverchan.enabled': 'Server酱 推送通知',
+    'webhook.clawbot.enabled': 'ClawBot 推送通知',
+    'humanize.enabled': '拟人化防风控模式',
+    'humanize.skipWhenCompletedToday': '今日已完成时跳过',
+  };
+  const v4CnSwitchLabels = {
+    prewarmDesktopLogin: '预热桌面端登录',
+    'webhook.pushplus.enabled': 'PushPlus 推送通知',
+    'webhook.serverchan.enabled': 'Server酱 推送通知',
+    'webhook.clawbot.enabled': 'ClawBot 推送通知',
+    'humanize.enabled': '拟人化防风控模式',
+    'humanize.skipWhenCompletedToday': '今日已完成时跳过',
   };
   const translateConfigKey = key => {
     const direct = configKeyLabels[key];
@@ -319,6 +333,26 @@
       return;
     }
     if (root.closest(skip)) return;
+    if (root.classList?.contains('switch')) {
+      const input = root.querySelector?.('input[data-path]');
+      const key = input?.getAttribute?.('data-path');
+      if (key) {
+        let customLabel = v4CnSwitchLabels[key];
+        if (!customLabel && !configKeyLabels[key] && key.endsWith('.enabled')) {
+          const parentKey = key.slice(0, -'.enabled'.length).split('.').pop();
+          if (parentKey) customLabel = `${parentKey} 启用`;
+        }
+        if (customLabel) {
+          input.setAttribute('aria-label', customLabel);
+          const labelEl = root.querySelector?.('.cfg-help-label');
+          if (labelEl) {
+            labelEl.textContent = customLabel;
+            if (!labelEl.getAttribute('title')) labelEl.setAttribute('title', key);
+            labelEl.setAttribute('data-no-translate', '1');
+          }
+        }
+      }
+    }
     for (const name of ['title', 'aria-label', 'placeholder', 'alt']) {
       if (!root.hasAttribute(name)) continue;
       const old = root.getAttribute(name);

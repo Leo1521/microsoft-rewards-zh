@@ -319,4 +319,18 @@ test("zh-CN.js translates dynamic config, schedule, and error toasts", async () 
   assert.equal(translate("+¥1.20 today"), "今日 +¥1.20");
   assert.equal(translate("2 clusters"), "2 个并发组");
   assert.equal(translate("· Running · 1/3 accounts · Est. ~12m left"), "· 运行中 · 1 / 3 个账号 · 预计剩余约 12 分钟");
+  // ntfy priority & V4-cn custom config keys
+  assert.equal(translate("3 – Default"), "3 – 默认");
+  assert.equal(translate("1 – Min"), "1 – 最低");
+  assert.equal(translate("5 – Max"), "5 – 最高");
+  assert.equal(translate("Prewarm desktop login"), "预热桌面端登录");
+  assert.equal(translate("Skip when completed today"), "今日已完成时跳过");
+  assert.equal(
+    translate("Saved: webhook.pushplus.enabled → true. Applies on the next run."),
+    "已保存：PushPlus 推送通知 → 开启，下次运行时生效。",
+  );
+  assert.equal(
+    translate("Saved: humanize.enabled → true. Applies on the next run."),
+    "已保存：拟人化防风控模式 → 开启，下次运行时生效。",
+  );
 });
