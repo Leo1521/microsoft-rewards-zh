@@ -76,6 +76,7 @@
     'webhook.webhookLogFilter.levels': 'Webhook filter levels',
     'webhook.webhookLogFilter.keywords': 'Webhook filter keywords',
     'webhook.webhookLogFilter.regexPatterns': 'Webhook filter regex patterns',
+    'points goal': 'Points goal',
   };
   const translateConfigKey = key => {
     const direct = configKeyLabels[key];
@@ -117,7 +118,7 @@
     [/^Saved: recommended webhook filter\. Applies on the next run\.$/, '已保存：推荐的 Webhook 过滤规则，下次运行时生效。'],
     [/^Saved: (\d+) fields?\. Applies on the next run\.$/, '已保存 $1 项配置更改，下次运行时生效。'],
     [/^Saved: (.+?) → (.+?)\. Applies on the next run\.$/, (_, k, v) => `已保存：${translateConfigKey(k)} → ${translateConfigValue(v)}，下次运行时生效。`],
-    [/^Saved: (.+?)\. Applies on the next run\.$/, '已保存：$1，下次运行时生效。'],
+    [/^Saved: (.+?)\. Applies on the next run\.$/, (_, v) => `已保存：${exact(v) || v}，下次运行时生效。`],
     [/^Synced (\d+) fields?\. Applies on the next run\.$/, '已同步 $1 个配置字段，下次运行时生效。'],
     [/^Schedule armed \((.+)\)\.$/, (_, t) => `定时任务已启用（${translate(t)}）。`],
     [/^Schedule disabled \((.+)\)\.$/, (_, t) => `定时任务已停用（${translate(t)}）。`],
@@ -144,6 +145,7 @@
     [/^(\d+)\/(\d+) done$/, '已完成 $1 / $2 个账号'],
     [/^([+\-]?[\d,.]+)\s*points$/, '$1 积分'],
     [/^([+\-]?[\d,.]+)\s*pts today$/, '今日 $1 积分'],
+    [/^(.+?\d.*?) today$/, '今日 $1'],
     [/^([+\-]?[\d,.]+)\s*pts earned$/, '获得 $1 积分'],
     [/^([\d,]+) pts available in the mobile app$/, '移动端 App 还有 $1 积分可领'],
     [/^([+\-\d,.]+)\s*pts$/, '$1 积分'],
@@ -198,6 +200,13 @@
     [/^Status unavailable \((.+)\)$/, '状态不可用（$1）'],
     [/^(.+) \(removed\)$/, '$1（已移除）'],
     [/^(.+) \(disabled\)$/, '$1（已禁用）'],
+    [/^Est\. ~(.+) left$/, (_, d) => `预计剩余约 ${translate(d)}`],
+    [/^starts in (.+)$/, (_, d) => `约 ${translate(d)}后开始`],
+    [/^(\d+) clusters?$/, '$1 个并发组'],
+    [/^Is worth \((.+)\)$/, '对应面值（$1）'],
+    [/^Points per 1 (.+)$/, '每 1 $1 所需积分'],
+    [/^([\d,.]+) pts per (.+)$/, '$1 积分 / $2'],
+    [/^e\.g\. (.+)$/, '例如 $1'],
   ];
   const fragments = [
     [' — fire runs on the schedule below', ' — 按以下计划执行任务'],
@@ -287,6 +296,10 @@
         // Upstream util.js fmtRelative() returns "just now" for future nextRunAt timestamps.
         if (root.parentElement?.id === 'schedNext') {
           value = value.replace(/\s*(?:\(just now\)|（刚刚）)\s*$/, '');
+        }
+        // Contextual glue word in webhookFilterTipHtml(): "Set <strong>Webhook log filter</strong> to <em>on</em>..."
+        if (normalize(value) === 'to' && root.parentElement?.classList?.contains('cfg-tip')) {
+          value = value.replace('to', '为');
         }
         value = translate(value);
         if (value !== root.nodeValue) root.nodeValue = value;

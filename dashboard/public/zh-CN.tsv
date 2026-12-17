@@ -570,3 +570,55 @@ Discard unsaved configuration changes and switch server?	放弃未保存的配�
 Cross-origin requests are not allowed.	不允许跨源请求。
 Config writes are disabled. Set API_ALLOW_CONFIG_WRITE=true to enable.	未开启配置写入，请设置 API_ALLOW_CONFIG_WRITE=true 后重启。
 Schedule writes are disabled. Set API_ALLOW_SCHEDULE_WRITE=true to enable.	未开启定时任务写入，请设置 API_ALLOW_SCHEDULE_WRITE=true 后重启。
+Points goal alert:	积分目标提醒：
+Points goal	积分目标
+Get a notification when an account’s balance reaches this many points	当账号积分余额达到此数值
+or more	或以上
+, e.g. enough to redeem a reward. It matches any balance at or above the goal (not just the exact number), checked at the end of each account’s run. It will keep alerting every run until you redeem and raise or clear the goal.	时发送通知（例如已足够兑换礼品）。只要余额大于或等于目标即会触发（无需恰好相等），在每个账号运行结束时检查，并在你兑换后提高或清除目标前每次运行持续提醒。
+Set goal	设置目标
+Update goal	更新目标
+Clear goal	清除目标
+points goal cleared	已清除积分目标
+Enter a whole number of points, e.g. 6500.	请输入整数积分目标，例如 6500。
+The webhook filter is in	当前通知日志筛选处于
+blacklist	黑名单
+whitelist	白名单
+mode, where a matching line is silenced rather than sent. Switch it to whitelist to use a goal.	模式，匹配到的日志会被屏蔽而不是发送。请先切换为白名单模式以使用积分目标。
+Goal saved, but	目标已保存，但
+is off, so every log line is being sent anyway. Turn it on to get only the goal alert.	尚未开启，因此目前每条日志都会发送。请开启该开关以仅接收目标提醒。
+Alerting when an account finishes a run with	当账号运行结束时余额达到
+points or more.	积分或以上时将发送提醒。
+on	开启
+ETA unavailable	预计剩余时间不可用
+Taking longer than usual	耗时超出平时
+Points value	积分估值
+Show this server's points as an estimated amount on the Overview. Rates differ by country and reward, so enter what you actually redeem for.	在概览页中将此服务器的积分显示为估算金额。不同地区和礼品的兑换比例不同，请按你的实际兑换比例填写。
+Currency	货币
+Reward cost (points)	兑换所需积分
+Is worth	对应面值
+Points per 1 unit	每 1 单位所需积分
+Clear the currency and all values	清空货币与全部估值设置
+Points per unit is calculated as reward cost divided by worth. Entering a rate directly clears the reward inputs.	每单位所需积分按“兑换所需积分 ÷ 对应面值”自动计算；直接输入汇率会清空上方礼品输入项。
+Delete	删除
+Cancel delete token	取消删除令牌
+Confirm delete stored token	确认删除已保存令牌
+Delete the stored token	删除已保存的令牌
+Token will be deleted on save	保存更改后将删除此令牌
+The stored token is removed when you save changes.	保存更改后将移除已保存的令牌。
+Enter both the reward cost and worth above zero, or leave both blank.	请同时填写大于 0 的兑换所需积分和对应面值，或两项均留空。
+The calculated rate must be greater than zero after rounding to four decimal places.	计算出的汇率保留四位小数后必须大于 0。
+Set both a currency and a points rate above zero, or leave both blank.	请同时选择货币并设置大于 0 的积分汇率，或两项均留空。
+Choose a currency from the list.	请从列表中选择一种货币。
+Points per unit must be a number greater than zero.	每单位所需积分必须是大于 0 的数字。
+Set both a currency and a points rate, or leave both blank.	请同时选择货币和积分汇率，或两项均留空。
+Set both the reward cost and worth, or leave both blank.	请同时填写兑换所需积分和对应面值，或两项均留空。
+Reward cost and worth must be numbers greater than zero.	兑换所需积分和对应面值必须是大于 0 的数字。
+The points rate must match the reward cost divided by its worth.	积分汇率必须等于兑换所需积分除以对应面值。
+Show points or estimated value	切换显示积分或估算价值
+pts	积分
+value	金额
+Estimated value of your points	积分的估算价值
+estimated value	估算价值
+Est. value	估算价值
+Running…	运行中…
+Set a currency and points rate on a server (Connections tab) to see estimated values.	请先在“连接”页为服务器设置货币和积分汇率，再查看估算价值。

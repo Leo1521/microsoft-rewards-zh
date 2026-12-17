@@ -296,4 +296,27 @@ test("zh-CN.js translates dynamic config, schedule, and error toasts", async () 
     translate("Mon, Wed, Fri at 9:00 AM, 1:00 PM, and 9:00 PM"),
     "周一、周三、周五 09:00、13:00 和 21:00",
   );
+  // v2.3.0 & v2.4.0 localization (Points goal alert, ETA, Points value, placeholders)
+  assert.equal(translate("Points goal alert:"), "积分目标提醒：");
+  assert.equal(translate("Set goal"), "设置目标");
+  assert.equal(
+    translate("Saved: points goal → 6,500. Applies on the next run."),
+    "已保存：积分目标 → 6,500，下次运行时生效。",
+  );
+  assert.equal(
+    translate("Saved: points goal cleared. Applies on the next run."),
+    "已保存：已清除积分目标，下次运行时生效。",
+  );
+  assert.equal(translate("e.g. 6500"), "例如 6500");
+  assert.equal(translate("e.g. ^Error:"), "例如 ^Error:");
+  assert.equal(translate("e.g. bot, notify"), "例如 bot, notify");
+  assert.equal(translate("Est. ~12m left"), "预计剩余约 12 分钟");
+  assert.equal(translate("Est. ~1h 5m left"), "预计剩余约 1 小时 5 分钟");
+  assert.equal(translate("starts in 5m 20s"), "约 5 分 20 秒后开始");
+  assert.equal(translate("1,300 pts per $1"), "1,300 积分 / $1");
+  assert.equal(translate("Is worth (¥)"), "对应面值（¥）");
+  assert.equal(translate("Points per 1 ¥"), "每 1 ¥ 所需积分");
+  assert.equal(translate("+¥1.20 today"), "今日 +¥1.20");
+  assert.equal(translate("2 clusters"), "2 个并发组");
+  assert.equal(translate("· Running · 1/3 accounts · Est. ~12m left"), "· 运行中 · 1 / 3 个账号 · 预计剩余约 12 分钟");
 });
